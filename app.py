@@ -30,6 +30,9 @@ import pandas as pd
 import uuid
 from datetime import datetime, timezone
 
+# For filepaths
+from pathlib import Path
+
 
 # TODO: 
     # Add persistent private storage
@@ -72,8 +75,6 @@ Return only a valid JSON array. Each item must have:
     except errors.APIError:
         st.error("Error: Failed Gemini Response.")
         return []
-    # new_task is a list of dictionaries. Each dictionary holds the course, title, and due date of a task.
-    # Adds days_left and is_urgent keys to the new tasks, to be calculated later
     try:
         new_tasks = json.loads(response.text)
         # Accounts for JSON Error
@@ -129,6 +130,15 @@ st.sidebar.caption("Make sure this date is accurate; it affects calculated homew
 # Store uploaded syllabus
 uploaded_syllabus = st.sidebar.file_uploader("Upload Syllabus PDF", type=["pdf"])
 st.sidebar.caption("Upload a course syllabus in PDF format.")
+
+# Add a test syllabus feature
+syllabus_path = Path(__file__).parent / "Physics I Syllabus.pdf"  #Finds syllabus pdf from parent folder of app.py
+with open(syllabus_path, "rb") as file:
+      st.sidebar.download_button(
+      label="Download Test Syllabus",
+      data=file,
+      file_name="test_syllabus.pdf",
+      mime="application/pdf")
 
 # When syllabus uploaded, print text confirmation
 if uploaded_syllabus is not None:
